@@ -872,6 +872,8 @@ function pourInto(pl,c){
   resetPot(c);sfx('pour');return true;
 }
 function takePizza(pl,pz){if(!pz.done||pz.burnt||!plateEmpty(pl))return false;pl.pizza=pz.items.slice();sfx('pour');return true;}
+/* 兩個盤子的料理合併：手上盤子的東西倒到桌上的盤子，手上留下空盤 */
+const plateMergeOk=(a,b)=>!a.soup&&!a.pizza&&!b.soup&&!b.pizza&&a.items.length>0&&b.items.length>0&&a.items.every(k=>!b.items.includes(k))&&PLATE_SETS.some(S=>a.items.every(k=>S.includes(k))&&b.items.every(k=>S.includes(k)));
 function combine(h,s){
   if(h.t==='ing'){
     const k=plateKey(h);
@@ -882,6 +884,7 @@ function combine(h,s){
   }
   if(h.t==='plate'){
     if(s.t==='ing'&&plateAccept(h,plateKey(s))){h.items.push(plateKey(s));return{hand:h,surf:null};}
+    if(s.t==='plate'&&plateMergeOk(h,s)){s.items.push(...h.items);h.items=[];sfx('pour');return{hand:h,surf:s};}
     if((s.t==='pot'||s.t==='pan')&&pourInto(h,s))return{hand:h,surf:s};
     if(s.t==='pizza'&&takePizza(h,s))return{hand:h,surf:null};
   }
